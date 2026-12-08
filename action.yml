@@ -1,0 +1,40 @@
+name: "WCAG 2.2 accessibility scan (Site Access Check)"
+description: "Scan a live URL with axe-core (WCAG 2.2 AA) and fail the job above a severity threshold. No account, no API key."
+author: "Site Access Check"
+branding:
+  icon: "eye"
+  color: "orange"
+inputs:
+  url:
+    description: "Public URL to scan (https://...)"
+    required: true
+  fail-on:
+    description: "Lowest impact that fails the job: critical, serious, moderate, minor or none"
+    required: false
+    default: "serious"
+  locale:
+    description: "Language of the rule descriptions: en, fr, de, es, it, nl, sv"
+    required: false
+    default: "en"
+  timeout:
+    description: "Seconds to wait for the scan to finish"
+    required: false
+    default: "180"
+outputs:
+  scan-id:
+    description: "Scan id (result page: https://siteaccesscheck.com/scan/<id>)"
+    value: ${{ steps.scan.outputs.scan-id }}
+  total:
+    description: "Number of failed rules"
+    value: ${{ steps.scan.outputs.total }}
+runs:
+  using: "composite"
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        SAC_URL: ${{ inputs.url }}
+        SAC_FAIL_ON: ${{ inputs.fail-on }}
+        SAC_LOCALE: ${{ inputs.locale }}
+        SAC_TIMEOUT: ${{ inputs.timeout }}
+      run: bash "${{ github.action_path }}/scan.sh"
